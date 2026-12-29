@@ -214,11 +214,7 @@ function render(){
   document.getElementById("extBox").innerHTML=`<div>Chegada aos 217: <b>${fmt(fin)}</b> → saída <b class="${late?"badc":"ok"}">${fmt(X.dep)}</b> → retorno (km 229) <b>${fmt(X.legs[0].eta)}</b> → 240 km <b>${fmt(xe)}</b> <span class="hint">(${((xe-START)/3600000).toFixed(1)} h; limite Dom 04:00)</span></div>
    <div class="${late?"badc":"ok"}" style="margin:4px 0"><b>${late?"⛔ Passa da hora-limite de saída (Sáb 18:00): encerrar nos 217.":"✅ Dentro da hora-limite de saída (Sáb 18:00)."}</b></div>
    <div class="hint"><b>1.</b> Registrar os 217 (rosto e relógio). <b>2.</b> Sentar, comer, beber, olhar os pés. <b>3.</b> Avaliar o sono: conversar e andar 10 passos em linha reta. <b>4.</b> A equipe do carro e o pacer decidem com o José e avisam o voluntário do PD.</div>
-   <div style="overflow-x:auto"><table style="margin-top:6px"><tr><th class="l">Decisão</th><th class="l">Quando</th></tr>
-   <tr><td class="l">🟢 <b>Seguir</b></td><td class="l" style="white-space:normal"><b>Todos:</b> acordado, conversa bem e anda reto · sem dor que mude a passada · comendo, bebendo e urinando normalmente · pacer em condições junto (escolher na hora) · saída até Sáb 18:00 · o José quer seguir</td></tr>
-   <tr><td class="l">🟡 <b>Dormir e reavaliar</b></td><td class="l" style="white-space:normal">Microssonos, tropeços ou alucinação: dormir 40 a 60 min. Só segue se acordar bem e cumprir a linha de cima. Senão, encerra</td></tr>
-   <tr><td class="l">🔴 <b>Encerrar nos 217</b></td><td class="l" style="white-space:normal">Dor que muda a passada · vômito ou não consegue comer/beber · sem pacer · saída após 18:00 · trovoada (esperar abrigado) · na dúvida</td></tr>
-   <tr><td class="l">🚑 <b>Médico já</b></td><td class="l" style="white-space:normal">Confusão, desmaio, dor no peito, falta de ar em repouso, urina escura ou ausente: SAMU 192 e direção da prova</td></tr></table></div>
+   <div class="hint" style="margin-top:4px">Pacer escolhido na hora. Confusão, desmaio, dor no peito, falta de ar em repouso, urina escura ou ausente: parar, SAMU 192 e direção da prova.</div>
    <div class="hint" style="margin-top:4px">Parou depois dos 217? Voltar de carro ao PD de Paraisópolis e avisar logo o voluntário (regras 3.17 e 3.18). Nunca sair sem avisar.</div>`;
 
   let ph="";DATA.pacers.forEach(p=>{const j=CPS[p.join],l=CPS[p.leave];
