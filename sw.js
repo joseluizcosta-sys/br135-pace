@@ -1,4 +1,4 @@
-const P="br135-pace-",C=P+"d636472458";
+const P="br135-pace-",C=P+"93b6a4017c";
 const F=["index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
 // apaga só versões antigas deste app (o domínio é compartilhado com outros sites)
