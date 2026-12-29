@@ -99,7 +99,7 @@ input[type=range]{width:150px}
    <span><span class="badge b-posto">posto 24h</span></span><span><span class="badge b-min">mínimo</span></span>
    <span><span class="badge b-none">nenhum</span></span><span>😴 sono</span><span>🍫 carga longa</span><span>🔥 calor</span>
   </div>
-  <div class="note">Pace = min/km previsto (altimetria real do GPX + fadiga + índice de calor + sono/circadiano). ETA = P50; janela = P10–P90 (Monte Carlo, 4000 sims). T° = sensação térmica (umidade) na chegada. Pico no trecho = maior sensação prevista no caminho até o ponto e a hora aproximada. T° e pico seguem o plano, não os horários reais digitados. Chuva, com previsão = chance de ≥1 mm no trecho até o ponto (previsão embutida de <b id="fcDate"></b>; o botão atualiza só a T°); com climatologia = chance no dia.</div>
+  <div class="note">Pace = min/km previsto (altimetria real do GPX + fadiga + índice de calor + sono/circadiano). ETA = P50; janela = P10–P90 (Monte Carlo, 4000 sims). T° = sensação térmica (umidade) na chegada. Temp. pico no trecho = maior sensação prevista no caminho até o ponto e a hora aproximada. T° e pico seguem o plano, não os horários reais digitados. Chuva, com previsão = chance de ≥1 mm no trecho até o ponto (previsão embutida de <b id="fcDate"></b>; o botão atualiza só a T°); com climatologia = chance no dia.</div>
  </div>
 
  <div class="panel"><h2>😴 Sono</h2><div id="sleep"></div></div>
@@ -188,7 +188,7 @@ function render(){
   document.getElementById("honest").innerHTML=
    `Calibrado nos seus dados reais (65 corridas + UAI), o modelo <b>prevê ~${finH.toFixed(0)} h</b> (P50) — a meta de 42 h tem <b>~${(p42*100).toFixed(0)}% de probabilidade</b> e 44 h ~${(p44*100).toFixed(0)}%. O corte de 60 h é praticamente garantido (${(p60*100).toFixed(0)}%). Para bater 42 h você precisaria segurar a fadiga <b>melhor que na UAI</b> (mova o deslizador abaixo p/ ~0,8 e veja). Isto é extrapolação de 1 ultra de 98 km — ajuste conforme seu preparo atual.`;
 
-  let h=`<tr><th class="l">KM</th><th class="l">Ponto</th><th>P</th><th>Tr</th><th>D+/D−</th><th>Pace</th><th>Par</th><th>ETA P50</th><th>janela P10–P90</th><th>T°</th><th>Pico no trecho</th><th>Chuva</th><th class="l">Comércio</th><th>Flag</th><th class="l">🛒 Abastecimento (nomes)</th></tr>`;
+  let h=`<tr><th class="l">KM</th><th class="l">Ponto</th><th>P</th><th>Tr</th><th>D+/D−</th><th>Pace</th><th>Par</th><th>ETA P50</th><th>janela P10–P90</th><th>T°</th><th>Temp. pico no trecho</th><th>Chuva</th><th class="l">Comércio</th><th>Flag</th><th class="l">🛒 Abastecimento (nomes)</th></tr>`;
   CPS.forEach(cp=>{const i=cp.idx,eta=etaOf(i),t=cp.Tv;
     const done=splits[i]!=null;
     const cls=[cp.name.includes("PD")?"pd":"",cp.sleep?"sleep":"",i===CPS.length-1?"go":"",done?"done":""].join(" ");
