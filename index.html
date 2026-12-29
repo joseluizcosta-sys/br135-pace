@@ -94,7 +94,7 @@ input[type=range]{width:150px}
    <span><span class="badge b-posto">posto 24h</span></span><span><span class="badge b-min">mínimo</span></span>
    <span><span class="badge b-none">nenhum</span></span><span>😴 sono</span><span>🍫 carga longa</span><span>🔥 calor</span>
   </div>
-  <div class="note">Pace = min/km previsto (altimetria real do GPX + fadiga + índice de calor + sono/circadiano). ETA = P50; janela = P10–P90 (Monte Carlo, 4000 sims). T° = sensação térmica (umidade). Chuva, com previsão = chance de ≥1 mm no trecho até o ponto (previsão embutida de <b id="fcDate"></b>; o botão atualiza só a T°); com climatologia = chance no dia.</div>
+  <div class="note">Pace = min/km previsto (altimetria real do GPX + fadiga + índice de calor + sono/circadiano). ETA = P50; janela = P10–P90 (Monte Carlo, 4000 sims). T° = sensação térmica (umidade) na chegada. Pico no trecho = maior sensação prevista no caminho até o ponto e a hora aproximada. T° e pico seguem o plano, não os horários reais digitados. Chuva, com previsão = chance de ≥1 mm no trecho até o ponto (previsão embutida de <b id="fcDate"></b>; o botão atualiza só a T°); com climatologia = chance no dia.</div>
  </div>
 
  <div class="panel"><h2>😴 Sono</h2><div id="sleep"></div></div>
@@ -116,6 +116,9 @@ function key(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+"-"+
 function climT(i,d){const v=CPS[i].app[d.getHours()];return v==null?20:v;}
 function fcT(i,d){if(FC&&FC[i]){const v=FC[i][key(d)];if(v!=null)return v;}return climT(i,d);}
 function TF(i,d){return wx==="fc"?fcT(i,d):climT(i,d);}
+// maior sensação no trecho até i: a cada 5 min, interpola hora e posição (mesma conta de previsao_br135.py)
+function pico(i,dep,eta){const at=(j,x)=>{const f=new Date(x).getMinutes()/60;return TF(j,new Date(x))*(1-f)+(f?TF(j,new Date(x+3600000))*f:0);};
+  let v=TF(i,new Date(eta)),h=eta;for(let x=dep;x<eta;x+=300000){const w=(x-dep)/(eta-dep),y=at(i-1,x)*(1-w)+at(i,x)*w;if(y>v){v=y;h=x;}}return{v,h:new Date(h)};}
 function heat(T){return 1+G.kh*Math.max(0,T-22)/10;}
 function circ(d,aw){const h=d.getHours()+d.getMinutes()/60;const night=(h<9||h>20)?Math.exp(-((h-4)**2)/(2*2.2**2)):0;const S=Math.min(1,Math.max(0,(aw-16)/22));return 1+G.kc*night*(0.35+0.65*S);}
 
@@ -125,13 +128,13 @@ function wxRatio(){const s=wx,L=CPS.length-1;wx="clim";computePlan();const c=CPS
 function computePlan(){
   let t=START.getTime(),ls=START.getTime()-G.wake_h*3600000;
   for(let i=0;i<CPS.length;i++){const cp=CPS[i];
-    if(i===0){cp.pace=0;cp.plan=0;cp.Tv=TF(0,START);continue;}
+    if(i===0){cp.pace=0;cp.plan=0;cp.Tv=TF(0,START);cp.pk=null;continue;}
     const vpk=cp.seg_km?cp.dplus/cp.seg_km:0,grade=vpk/10,base=G.a+G.b*vpk;
     let eta=t,pace=0;
     for(let k=0;k<5;k++){const aw=(eta-ls)/3600000,T=TF(i,new Date(eta));
       pace=base*(1+G.kf*fatMul*cp.cum_km/50)*heat(T)*circ(new Date(eta),aw)*(grade>=4?1.03:1.01);
       eta=t+pace*cp.seg_km*60000;}
-    cp.pace=pace;cp.plan=(eta-START.getTime())/60000;cp.Tv=TF(i,new Date(eta));
+    cp.pace=pace;cp.plan=(eta-START.getTime())/60000;cp.Tv=TF(i,new Date(eta));cp.pk=pico(i,t,eta);
     t=eta+cp.rest_min*60000; if(i===G.sleep_idx)ls+=(t-ls)*G.sleep_credit;
   }
 }
@@ -171,7 +174,7 @@ function render(){
   document.getElementById("honest").innerHTML=
    `Calibrado nos seus dados reais (65 corridas + UAI), o modelo <b>prevê ~${finH.toFixed(0)} h</b> (P50) — a meta de 42 h tem <b>~${(p42*100).toFixed(0)}% de probabilidade</b> e 44 h ~${(p44*100).toFixed(0)}%. O corte de 60 h é praticamente garantido (${(p60*100).toFixed(0)}%). Para bater 42 h você precisaria segurar a fadiga <b>melhor que na UAI</b> (mova o deslizador abaixo p/ ~0,8 e veja). Isto é extrapolação de 1 ultra de 98 km — ajuste conforme seu preparo atual.`;
 
-  let h=`<tr><th class="l">KM</th><th class="l">Ponto</th><th>P</th><th>Tr</th><th>D+/D−</th><th>Pace</th><th>Par</th><th>ETA P50</th><th>janela P10–P90</th><th>T°</th><th>Chuva</th><th class="l">Comércio</th><th>Flag</th><th class="l">🛒 Abastecimento (nomes)</th></tr>`;
+  let h=`<tr><th class="l">KM</th><th class="l">Ponto</th><th>P</th><th>Tr</th><th>D+/D−</th><th>Pace</th><th>Par</th><th>ETA P50</th><th>janela P10–P90</th><th>T°</th><th>Pico no trecho</th><th>Chuva</th><th class="l">Comércio</th><th>Flag</th><th class="l">🛒 Abastecimento (nomes)</th></tr>`;
   CPS.forEach(cp=>{const i=cp.idx,eta=etaOf(i),t=cp.Tv;
     const done=splits[i]!=null;
     const cls=[cp.name.includes("PD")?"pd":"",cp.sleep?"sleep":"",done?"done":""].join(" ");
@@ -184,7 +187,7 @@ function render(){
      <td>${cp.rest_min?cp.rest_min+"m"+(cp.sleep?"😴":""):"—"}</td>
      <td><b>${i?fmt(eta):"08:00"}</b></td>
      <td class="win">${i?fmt(band(i,0))+" – "+fmt(band(i,4)):"—"}</td>
-     <td class="${tcls(t)}">${Math.round(t)}</td><td class="rainy">${Math.round((wx==="fc"?DATA.fc.rain[i]:cp.rain_prob)*100)}%</td>
+     <td class="${tcls(t)}">${Math.round(t)}</td><td class="${cp.pk?tcls(Math.round(cp.pk.v)):""}">${cp.pk?`<b>${Math.round(cp.pk.v)}</b> · ${(cp.pk.h.getHours()+(cp.pk.h.getMinutes()>=30?1:0))%24}h`:"—"}</td><td class="rainy">${Math.round((wx==="fc"?DATA.fc.rain[i]:cp.rain_prob)*100)}%</td>
      <td class="l">${comB(cp.com)} <span class="hint">${cp.town.split(" ~")[0]}</span></td><td>${flags}</td>
      <td class="l" style="white-space:normal;min-width:260px;font-size:11px;color:var(--muted)">${cp.abast}</td></tr>`;});
   document.getElementById("tbl").innerHTML=h;
